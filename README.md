@@ -9,6 +9,8 @@ Technical Report | Documentation | Demo
 
 ScholarBot expands a seed topic into search strategies, retrieves literature from multiple engines, clusters papers into subtopics, and generates bilingual reports with structured analysis.
 
+![ScholarBot Profile](docs/profile.png)
+
 ---
 
 ## Announcement
