@@ -1,0 +1,57 @@
+{
+  // Provider priority order. The first usable provider is selected.
+  "provider_priority": ["deepseek", "openai", "anthropic", "ollama", "mock"],
+
+  "providers": {
+    "openai": {
+      "model": "gpt-4.1-mini",
+      "api_key_env": "OPENAI_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 1024
+    },
+    "anthropic": {
+      "model": "claude-3-5-sonnet",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 1024
+    },
+    "deepseek": {
+      "model": "deepseek-reasoner",
+      "base_url": "https://api.deepseek.com",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "extra": { "timeout_s": 120 }
+    },
+    "ollama": {
+      "model": "qwen2.5:14b",
+      "base_url": "http://localhost:11434"
+    },
+    "mock": {
+      "model": "mock-001"
+    }
+  },
+
+  "memory": {
+    "long_term_path": "data/memory.sqlite3",
+    "vector_dim": 128
+  },
+
+  "orchestrator": {
+    "max_steps": 12,
+    "allow_parallel": true
+  },
+
+  "tool_timeouts_s": 30
+  ,
+  "notify": {
+    "webhook_url": "https://webhook.site/ce0c94d0-8415-4e56-88fd-247add258dee",
+    "email_enabled": false,
+    "smtp_host": "",
+    "smtp_port": 587,
+    "smtp_user": "",
+    "smtp_password_env": "SMTP_PASSWORD",
+    "email_from": "",
+    "email_to": ""
+  }
+}

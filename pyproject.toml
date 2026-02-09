@@ -1,0 +1,22 @@
+[project]
+name = "scholarbot"
+version = "0.1.0"
+description = "Deep research multi-agent framework scaffold"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "ScholarBot" }]
+
+dependencies = []
+
+[project.scripts]
+scholarbot = "scholarbot.cli:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
