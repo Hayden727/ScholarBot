@@ -1,74 +1,173 @@
 # ScholarBot
 
-A pragmatic scaffold for a deep research multi-agent system. This repo implements a minimal but extensible architecture aligned to the plan you provided:
+A multi-agent deep research system for academic discovery and structured reporting.
 
-- LLM abstraction and MCP client boundary
-- Multi-agent orchestration with role-based routing
-- Hierarchical planning and replanning hooks
-- Memory bus with short-term + long-term store interface
-- Research search adapters (arXiv, Semantic Scholar, Crossref) as pluggable tools
-- Audit and guard agents to reduce hallucinations
-- Report generation pipeline (Markdown and LaTeX stubs)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-informational)](#license)
 
-This is an initial working baseline to iterate from. It focuses on clean interfaces and clear extension points rather than full production integrations.
+Technical Report | Documentation | Demo
 
-## Quick start
+ScholarBot expands a seed topic into search strategies, retrieves literature from multiple engines, clusters papers into subtopics, and generates bilingual reports with structured analysis.
+
+---
+
+## Announcement
+
+- 2026-02-09 — Added Google Scholar via SerpAPI, query expansion, and subtopic clustering.
+- 2026-02-09 — Reports now split references into a separate file and support webhook/email notifications.
+
+---
+
+## Key Techniques
+
+- Query Expansion: LLM generates multi-query search plans and related terms from a single seed.
+- Multi-Engine Retrieval: arXiv, Semantic Scholar, Crossref, Google Scholar.
+- Subtopic Clustering: LLM clusters retrieved papers into research sub-directions.
+- Structured Reporting: Bilingual reports with required sections and subtopic-specific analysis.
+- Reference Hygiene: De-duplication by DOI/title and year-sorted references with BibTeX.
+
+---
+
+## Pipeline Diagram
+
+```mermaid
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+flowchart LR
+  A[Seed Topic] --> B[Query Expansion]
+  B --> C[Multi-Engine Retrieval]
+  C --> D[Dedup + Sort]
+  D --> E[Subtopic Clustering]
+  E --> F[Structured Analysis]
+  F --> G[EN Report]
+  F --> H[CN Report]
+  F --> I[References + BibTeX]
+  G --> J[Webhook/Email Notify]
+  H --> J
+  I --> J
+```
+
+---
+
+## Quickstart
+
+### 1. Create an environment
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .
-
-# Run the demo plan (offline)
-scholarbot demo --query "Deep research agents for scientific discovery"
-
-# Run the real research scenario demo
-scholarbot demo-real --config data/examples/config.jsonc
 ```
 
-## Config (JSON/JSONC)
-
-Use a JSON or JSONC file to set the provider priority and model configs. Example: `data/examples/config.jsonc`.
-
-```bash
-scholarbot demo --query "..." --config data/examples/config.jsonc
-```
-
-For provider API keys, use environment variables (recommended):
+### 2. Run a real research demo
 
 ```bash
 export DEEPSEEK_API_KEY="your-key"
 export SCHOLARBOT_ENABLE_NET=1
 export SERPAPI_API_KEY="your-serpapi-key"
-scholarbot demo-real --config data/examples/config.jsonc --focus methods
+
+scholarbot demo-real --config data/examples/config.jsonc \
+  --seed "Sparse Computing" \
+  --target 120 \
+  --per-query 20 \
+  --focus methods \
+  --min-words 2000
 ```
 
-The real demo generates two reports:
-- English report: `data/reports/report-*.md`
-- Chinese report: `data/reports/report-*.md` (separate file with Chinese title)
+---
 
-References are de-duplicated by DOI/title, sorted by year, and include source type.
-References and BibTeX are written to a separate file: `report-*_refs.md`.
-Google Scholar results are fetched via SerpAPI when `SERPAPI_API_KEY` is set.
+## Full Pipeline Walk-through
 
-Notifications (optional) can be configured in `notify` to send a webhook or email
-after report generation.
+### 0. Prerequisites
 
-## Structure
+- Python 3.10+
+- Network access enabled via `SCHOLARBOT_ENABLE_NET=1`
+- API keys for DeepSeek and SerpAPI
 
-- `src/scholarbot/core`: core abstractions (LLM, MCP, config, logging)
-- `src/scholarbot/planning`: hierarchical planner and plan models
-- `src/scholarbot/orchestration`: orchestrator and message bus
-- `src/scholarbot/agents`: role-specific agents
-- `src/scholarbot/memory`: short-term + long-term store interfaces
-- `src/scholarbot/tools`: tool adapters (search, sandbox, storage)
-- `src/scholarbot/reporting`: report assembly and LaTeX stub
-- `docs/ARCHITECTURE.md`: mapped to the 6-phase plan
+### 1. Configuration
 
-## Next steps
+Use `data/examples/config.jsonc` as a base:
 
-- Wire in real LLM providers (OpenAI/Anthropic/DeepSeek) in `core/llm.py`
-- Implement MCP client for tool discovery and invocation
-- Connect arXiv/S2/Crossref with API keys and real HTTP clients
-- Integrate a sandbox backend (Docker/E2B) for safe code execution
-- Build HITL dashboard for checkpoint approvals
+```bash
+scholarbot demo-real --config data/examples/config.jsonc
+```
+
+### 2. Retrieval
+
+- The system expands the seed topic into multiple queries.
+- Each query is searched across all engines.
+- Results are deduplicated and sorted by year.
+
+### 3. Analysis
+
+- Papers are clustered into subtopics.
+- The report contains required sections including:
+  - 研究现状
+  - 方法对比
+  - 未充分研究方向
+
+### 4. Output
+
+- English report: `data/reports/report-主题.md`
+- Chinese report: `data/reports/report-主题_CN.md`
+- References + BibTeX: `data/reports/report-主题_refs.md`
+
+---
+
+## Results Snapshot
+
+Add screenshots to `docs/RESULTS.md` after generating reports.
+
+---
+
+## Notifications
+
+Configure optional notifications in the `notify` section:
+
+```jsonc
+"notify": {
+  "webhook_url": "https://your-webhook-endpoint",
+  "email_enabled": false,
+  "smtp_host": "",
+  "smtp_port": 587,
+  "smtp_user": "",
+  "smtp_password_env": "SMTP_PASSWORD",
+  "email_from": "",
+  "email_to": ""
+}
+```
+
+---
+
+## Repository Overview
+
+| Path | Description |
+| --- | --- |
+| `src/scholarbot/core` | LLMs, config, logging |
+| `src/scholarbot/planning` | Plan models and planning logic |
+| `src/scholarbot/orchestration` | Orchestration loop and state |
+| `src/scholarbot/agents` | Planner, search, analysis, report agents |
+| `src/scholarbot/knowledge` | Query expansion and subtopic clustering |
+| `src/scholarbot/tools` | Search adapters and sandbox placeholders |
+| `src/scholarbot/reporting` | Report and references writers |
+| `docs/ARCHITECTURE.md` | 6‑phase roadmap |
+
+---
+
+## Upcoming Features
+
+- Provider implementations for Anthropic and Ollama
+- Rate limiting and caching for large-scale searches
+- Embedding-based clustering for higher-quality subtopics
+- Docker sandbox for code-based experiments
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome. Please include clear reproduction steps and environment details.
+
+---
+
+## License
+
+MIT (update if you want a different license)

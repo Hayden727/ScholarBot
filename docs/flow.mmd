@@ -1,0 +1,12 @@
+flowchart LR
+  A[Seed Topic] --> B[Query Expansion]
+  B --> C[Multi-Engine Retrieval]
+  C --> D[Dedup + Sort]
+  D --> E[Subtopic Clustering]
+  E --> F[Structured Analysis]
+  F --> G[EN Report]
+  F --> H[CN Report]
+  F --> I[References + BibTeX]
+  G --> J[Webhook/Email Notify]
+  H --> J
+  I --> J
